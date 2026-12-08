@@ -1,0 +1,42 @@
+import express from 'express'
+import { authenticationController } from './modules';
+import { globalErrorHandling } from './middleware';
+import { bootstrapDB } from './DB/connection.db';
+import { PORT } from './config';
+// **************** express ************
+
+const app: express.Application = express()
+app.use(express.json());
+
+
+// **************** express ************
+
+
+
+// **************** Mongoose ************
+
+ bootstrapDB(app, PORT)
+
+ // **************** Mongoose ************
+
+
+
+// **************** API ************
+
+app.get('/', (req, res) => res.send('Welcome To Our API'))
+app.use('/auth', authenticationController)
+
+// **************** API ************
+
+
+
+
+
+
+// Routing Error
+app.all('/*dummy', (req:express.Request, res:express.Response) => {
+    res.status(404).json({ message: 'Not Found Routes' })
+})
+
+// Error MiddleWare
+app.use(globalErrorHandling)
