@@ -23,7 +23,7 @@ app.use(express.json());
 
 // **************** API ************
 
-app.get('/', (req, res) => res.send('Welcome To Our API'))
+app.get('/', (req, res) => res.send('Welcome To Our Social API'))
 app.use('/auth', authenticationController)
 
 // **************** API ************

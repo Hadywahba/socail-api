@@ -12,6 +12,7 @@ export interface IUser {
     ChangeAllCredintialTime?: string,
     image?: String,
     confirmEmail?: string;
+    confirmPassword?:string;
     forgotpasswordOTP?: string;
     coverimage?: string[];
     gender: GenderEnum.MALE

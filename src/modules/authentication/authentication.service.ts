@@ -16,7 +16,7 @@ export class AuthenticationService {
   signUp = async ({ userName, email, role, phone, password, gender, confirmPassword, DOB }: SignUpDto['body']):Promise<IUser> => {
     console.log(userName)
     const account:Huser = await this.userRep.createOne({
-      data:{userName, email, role, phone, password, gender, DOB}
+      data:{userName, email, role, phone, password, gender, DOB , confirmPassword}
     })
     return account.toObject() as IUser
   }
