@@ -40,9 +40,24 @@ const express_1 = require("express");
 const authentication_service_1 = __importDefault(require("./authentication.service"));
 const middleware_1 = require("../../middleware");
 const validators = __importStar(require("./authentication.validation"));
+const enum_1 = require("../../common/enum");
 const router = (0, express_1.Router)({ caseSensitive: true, strict: true });
 router.post('/signup', (0, middleware_1.validation)(validators.signUp), (0, middleware_1.responseFormater)(async (req, res, next) => {
     const data = await authentication_service_1.default.signUp(req.validate.body);
+    return { status: 201, data };
+}));
+router.post('/login', (0, middleware_1.validation)(validators.login), (0, middleware_1.responseFormater)(async (req, res, next) => {
+    const data = await authentication_service_1.default.signIn(req.validate.body, `${req.protocol}://${req.host}`);
+    return { status: 200, data };
+}));
+router.post('/rotateToken', middleware_1.authMiddleware.authentication({
+    tokenType: enum_1.TokenTypeEnum.REFRESH
+}), (0, middleware_1.responseFormater)(async (req, res, next) => {
+    const data = await authentication_service_1.default.rotateToken({
+        payload: req.payload,
+        user: req.user,
+        issuer: `${req.protocol}://${req.host}`
+    });
     return { status: 200, data };
 }));
 exports.default = router;
