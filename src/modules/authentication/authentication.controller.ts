@@ -13,6 +13,30 @@ router.post('/signup', validation(validators.signUp), responseFormater(
     }
 ))
 
+// Sign up With Google
+router.post('/signup-gmail', responseFormater(
+    async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+        const { data, status } = await authService.signUpWithGamail(req.body, `${req.protocol}://${req.host}`)
+        return { status, data }
+    }
+))
+
+// confirm-email
+router.patch('/confirm-email', validation(validators.confirmEmail), responseFormater(
+    async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+        const data = await authService.confirmEmail(req.validate.body)
+        return { status: 201, data }
+    }
+))
+
+// resend-confirm-email
+router.post('/resend-confirm-email', validation(validators.resndConfirmEmail), responseFormater(
+    async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+        const data = await authService.resendConfirmEmail(req.validate.body)
+        return { status: 201, data }
+    }
+))
+
 router.post('/login', validation(validators.login), responseFormater(
     async (req: Request, res: Response, next: NextFunction): Promise<any> => {
         const data = await authService.signIn(req.validate.body, `${req.protocol}://${req.host}`)
@@ -32,6 +56,45 @@ router.post('/rotateToken', authMiddleware.authentication({
         return { status: 200, data }
     }
 ))
+
+// Forgot Password
+router.post('/forgot-password', validation(validators.forgetPassword), responseFormater(
+    async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+        const data = await authService.forgotPassword(req.validate.body)
+        return { status: 200, data }
+    }
+))
+
+
+// Verify Password
+router.post('/verify-password', validation(validators.verifyPassword), responseFormater(
+    async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+        const data = await authService.verifyPassword(req.validate.body)
+        return { status: 201, data }
+    }
+))
+
+// Reset Password
+router.post('/reset-password', validation(validators.resetPassword), responseFormater(
+    async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+        const data = await authService.resetPassword(req.validate.body)
+        return { status: 201, data }
+    }
+))
+
+// Logout
+router.post('/logout',
+    authMiddleware.authentication(), validation(validators.logout), responseFormater(
+        async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+            const data = await authService.logOut({
+                payload: req.payload!,
+                user: req.user!,
+                action: req.validate.body.action
+            })
+            return { status: 201, data }
+        }
+    ))
+
 
 
 

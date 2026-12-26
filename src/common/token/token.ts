@@ -5,14 +5,19 @@ import { v4 as uuid } from 'uuid'
 import { isValidObjectId, Types } from "mongoose";
 import { UserRepo } from "../repository";
 import { BadRequestException, UnauthorizedException } from "../exceptions";
-import { IUser } from "../interfaces";
+import { IJwtPayload, IUser } from "../interfaces";
 import { HydratedDocument } from "mongoose";
+import { cashService, CashService } from "../redis";
+import { revokeTokenKey } from "../keys";
+import { ConvertToObjectId } from "../utils";
 
 export class TokenService {
     private readonly userRepository: UserRepo;
+    private readonly cashService: CashService
+
     constructor() {
         this.userRepository = new UserRepo();
-
+        this.cashService = cashService
     }
 
 
@@ -48,9 +53,9 @@ export class TokenService {
         tokenType = TokenTypeEnum.ACCESS,
         role = RoleEnum.User,
     }: {
-        tokenType?: TokenTypeEnum;
-        role?: RoleEnum;
-    } = {}): Promise<Secret> {
+        tokenType: TokenTypeEnum;
+        role: RoleEnum;
+    }): Promise<Secret> {
         const signatures = await this.getSignatureByRole(role);
 
         return tokenType === TokenTypeEnum.ACCESS
@@ -64,7 +69,7 @@ export class TokenService {
         signature = ACCESS_USER_TOKEN_SIGNATURE,
         options = {},
     }: {
-        payload?: object;
+        payload: string | Buffer | object;
         signature?: Secret;
         options?: SignOptions;
     }): Promise<string> {
@@ -141,9 +146,13 @@ export class TokenService {
             );
         }
 
+        if (await this.cashService.exist({ key: revokeTokenKey({ userId: payload.sub, jti: payload.jti! }) })) {
+            throw new UnauthorizedException('Token is revoked , please login again')
+        }
+
         // Find user
         const user = await this.userRepository.findById({
-            id: payload.sub,
+            id: ConvertToObjectId(payload.sub),
             projection: {
                 password: 0
             }
@@ -156,7 +165,11 @@ export class TokenService {
             );
         }
 
-        return { user, payload }
+        if ((user.ChangeAllCredintialTime?.getTime() ?? 0) > payload.iat! * 1000) {
+            throw new BadRequestException(' please login again')
+        }
+
+        return { user, payload: payload as IJwtPayload }
     }
 
 
@@ -196,6 +209,27 @@ export class TokenService {
         })
 
         return { access_Token, refresh_Token }
+    }
+
+    // ************** Revoke Token ********
+    async CreateRevokeToken({ payload }: { payload: IJwtPayload }): Promise<void> {
+        // consume time (s) from access
+        const timeConsume = (Math.ceil(Date.now() / 1000) - payload.iat)
+        const ttl = REFRESH_EXPIRES_IN - timeConsume;
+
+        console.log({
+            payload, timeConsume, ttlMinutes: Math.ceil(ttl / 60),
+            ttlHours: Math.ceil(ttl / 3600),
+            ttlDays: Math.ceil(ttl / 86400),
+            ttl
+        })
+
+        await this.cashService.set({
+            key: revokeTokenKey({ userId: payload.sub, jti: payload.jti }),
+            value: `${payload.jti}`,
+            ttl
+        })
+        return
     }
 }
 

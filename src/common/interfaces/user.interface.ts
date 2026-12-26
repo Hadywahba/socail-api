@@ -9,15 +9,15 @@ export interface IUser {
     phone?: string;
     DOB?: string;
     age?: string;
-    ChangeAllCredintialTime?: string,
+    ChangeAllCredintialTime?: Date,
     image?: String,
-    confirmEmail?: string;
+    confirmEmail?: Date;
     confirmPassword?:string;
     forgotpasswordOTP?: string;
     coverimage?: string[];
-    gender: GenderEnum.MALE
-    role: RoleEnum.User;
-    provider: ProviderEnum.SYSTEM;
+    gender: GenderEnum
+    role: RoleEnum;
+    provider: ProviderEnum;
     createdAt?: string;
     updatedAt?: string;
 

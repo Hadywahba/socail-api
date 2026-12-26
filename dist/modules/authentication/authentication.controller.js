@@ -46,6 +46,18 @@ router.post('/signup', (0, middleware_1.validation)(validators.signUp), (0, midd
     const data = await authentication_service_1.default.signUp(req.validate.body);
     return { status: 201, data };
 }));
+router.post('/signup-gmail', (0, middleware_1.responseFormater)(async (req, res, next) => {
+    const { data, status } = await authentication_service_1.default.signUpWithGamail(req.body, `${req.protocol}://${req.host}`);
+    return { status, data };
+}));
+router.patch('/confirm-email', (0, middleware_1.validation)(validators.confirmEmail), (0, middleware_1.responseFormater)(async (req, res, next) => {
+    const data = await authentication_service_1.default.confirmEmail(req.validate.body);
+    return { status: 201, data };
+}));
+router.post('/resend-confirm-email', (0, middleware_1.validation)(validators.resndConfirmEmail), (0, middleware_1.responseFormater)(async (req, res, next) => {
+    const data = await authentication_service_1.default.resendConfirmEmail(req.validate.body);
+    return { status: 201, data };
+}));
 router.post('/login', (0, middleware_1.validation)(validators.login), (0, middleware_1.responseFormater)(async (req, res, next) => {
     const data = await authentication_service_1.default.signIn(req.validate.body, `${req.protocol}://${req.host}`);
     return { status: 200, data };
@@ -59,5 +71,25 @@ router.post('/rotateToken', middleware_1.authMiddleware.authentication({
         issuer: `${req.protocol}://${req.host}`
     });
     return { status: 200, data };
+}));
+router.post('/forgot-password', (0, middleware_1.validation)(validators.forgetPassword), (0, middleware_1.responseFormater)(async (req, res, next) => {
+    const data = await authentication_service_1.default.forgotPassword(req.validate.body);
+    return { status: 200, data };
+}));
+router.post('/verify-password', (0, middleware_1.validation)(validators.verifyPassword), (0, middleware_1.responseFormater)(async (req, res, next) => {
+    const data = await authentication_service_1.default.verifyPassword(req.validate.body);
+    return { status: 201, data };
+}));
+router.post('/reset-password', (0, middleware_1.validation)(validators.resetPassword), (0, middleware_1.responseFormater)(async (req, res, next) => {
+    const data = await authentication_service_1.default.resetPassword(req.validate.body);
+    return { status: 201, data };
+}));
+router.post('/logout', middleware_1.authMiddleware.authentication(), (0, middleware_1.validation)(validators.logout), (0, middleware_1.responseFormater)(async (req, res, next) => {
+    const data = await authentication_service_1.default.logOut({
+        payload: req.payload,
+        user: req.user,
+        action: req.validate.body.action
+    });
+    return { status: 201, data };
 }));
 exports.default = router;

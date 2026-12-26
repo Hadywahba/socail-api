@@ -17,3 +17,5 @@ Object.defineProperty(exports, "__esModule", { value: true });
 __exportStar(require("./error.interface"), exports);
 __exportStar(require("./success.interface"), exports);
 __exportStar(require("./user.interface"), exports);
+__exportStar(require("./email.interface"), exports);
+__exportStar(require("./jwt.payload"), exports);

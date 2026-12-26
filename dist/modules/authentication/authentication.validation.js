@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.resetPassword = exports.verifyPassword = exports.forgetPassword = exports.resndConfirmEmail = exports.confirmEmail = exports.signUp = exports.login = exports.loginSchema = void 0;
+exports.logout = exports.resetPassword = exports.verifyPassword = exports.forgetPassword = exports.resndConfirmEmail = exports.confirmEmail = exports.signUp = exports.login = exports.loginSchema = void 0;
 const zod_1 = __importDefault(require("zod"));
 const enum_1 = require("../../common/enum");
 const validation_1 = require("../../common/validation");
@@ -91,3 +91,10 @@ const resetPassword = (lang) => zod_1.default.object({
     })
 });
 exports.resetPassword = resetPassword;
+const logout = (lang) => zod_1.default.object({
+    body: zod_1.default.object({
+        action: zod_1.default.enum(enum_1.LogOutTypeEnum)
+            .default(enum_1.LogOutTypeEnum.LOGOUT_FROM_ONE_DEVICE)
+    })
+});
+exports.logout = logout;

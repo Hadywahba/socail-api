@@ -4,14 +4,14 @@ import { TokenTypeEnum, RoleEnum } from "../common/enum";
 import { HydratedDocument, isValidObjectId } from "mongoose";
 import { UserRepo } from "../common/repository";
 import { IUser } from "../common/interfaces/user.interface";
-import { JwtPayload } from "jsonwebtoken";
 import { TokenService } from "../common/token";
+import { IJwtPayload } from "../common/interfaces";
 
 declare global {
     namespace Express {
         interface Request {
             user?: HydratedDocument<IUser>;
-            payload?: JwtPayload;
+            payload?: IJwtPayload;
         }
     }
 }

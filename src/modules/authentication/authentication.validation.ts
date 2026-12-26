@@ -1,24 +1,24 @@
 
 import z from 'zod';
-import { RoleEnum, SystemLanguageEnum } from '../../common/enum';
+import { LogOutTypeEnum, RoleEnum, SystemLanguageEnum } from '../../common/enum';
 import { generalFields } from '../../common/validation';
 import { getValidationMessage } from '../../common/utils';
 
 
 
-export const loginSchema = (lang:SystemLanguageEnum) =>
+export const loginSchema = (lang: SystemLanguageEnum) =>
     z.strictObject({
         email: generalFields.email(lang),
         password: generalFields.password(lang),
     });
 
-export const login = (lang:SystemLanguageEnum) =>
+export const login = (lang: SystemLanguageEnum) =>
     z.object({
         body: loginSchema(lang),
     });
 
 
-export const signUp = (lang:SystemLanguageEnum) =>
+export const signUp = (lang: SystemLanguageEnum) =>
     z.object({
         body: loginSchema(lang)
             .safeExtend({
@@ -59,7 +59,7 @@ export const signUp = (lang:SystemLanguageEnum) =>
             }),
     });
 
-export const confirmEmail = (lang:SystemLanguageEnum) => z.object({
+export const confirmEmail = (lang: SystemLanguageEnum) => z.object({
     body: loginSchema(lang).pick({
         email: true
     }).extend({
@@ -67,19 +67,19 @@ export const confirmEmail = (lang:SystemLanguageEnum) => z.object({
     }),
 })
 
-export const resndConfirmEmail = (lang:SystemLanguageEnum) => z.object({
+export const resndConfirmEmail = (lang: SystemLanguageEnum) => z.object({
     body: loginSchema(lang).pick({
         email: true
     })
 })
 
-export const forgetPassword = (lang:SystemLanguageEnum) => z.object({
+export const forgetPassword = (lang: SystemLanguageEnum) => z.object({
     body: loginSchema(lang).pick({
         email: true
     })
 })
 
-export const verifyPassword = (lang:SystemLanguageEnum) => z.object({
+export const verifyPassword = (lang: SystemLanguageEnum) => z.object({
     body: loginSchema(lang).pick({
         email: true
     }).extend({
@@ -87,7 +87,7 @@ export const verifyPassword = (lang:SystemLanguageEnum) => z.object({
     }),
 })
 
-export const resetPassword = (lang:SystemLanguageEnum) => z.object({
+export const resetPassword = (lang: SystemLanguageEnum) => z.object({
     body: loginSchema(lang).pick({
         email: true
     }).extend({
@@ -95,6 +95,14 @@ export const resetPassword = (lang:SystemLanguageEnum) => z.object({
         resetToken: z.string().min(1),
     })
 })
+
+export const logout = (lang: SystemLanguageEnum) =>
+    z.object({
+        body: z.object({
+            action: z.enum(LogOutTypeEnum)
+                .default(LogOutTypeEnum.LOGOUT_FROM_ONE_DEVICE)
+        })
+    });
 
 
 

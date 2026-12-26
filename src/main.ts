@@ -3,6 +3,9 @@ import { authenticationController } from './modules';
 import { globalErrorHandling } from './middleware';
 import { bootstrapDB } from './DB/connection.db';
 import { PORT } from './config';
+import cors from 'cors'
+import helmet from "helmet";
+import { corsOptions } from './common/utils/cors';
 // **************** express ************
 
 const app: express.Application = express()
@@ -10,6 +13,11 @@ app.use(express.json());
 
 
 // **************** express ************
+
+app.use(helmet(), cors(corsOptions()), (req, res, next) => {
+   
+    next()
+})
 
 
 

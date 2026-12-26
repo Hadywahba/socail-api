@@ -23,7 +23,7 @@ export class CashService {
 
 
     // Set
-    async set({ key, value, ttl = undefined }: { key: string, value: any, ttl?: number|undefined }) {
+    async set({ key, value, ttl = undefined }: { key: string, value: any, ttl?: number | undefined }) {
         if (typeof value == "object") {
             value = JSON.stringify(value)
         }
@@ -31,55 +31,55 @@ export class CashService {
     }
 
     // Get
-async get  ({ key }: { key: string})  {
-    let value = await this.client.get(key)
-    try {
-        return JSON.parse(value as string)
-    } catch (error) {
-        return value
+    async get({ key }: { key: string }) {
+        let value = await this.client.get(key)
+        try {
+            return JSON.parse(value as string)
+        } catch (error) {
+            return value
+        }
     }
-}
 
-// Exists
-async exist  ({ key }: { key: string}){
-    return await this.client.exists(key)
+    // Exists
+    async exist({ key }: { key: string }) {
+        return await this.client.exists(key)
 
-}
-
-// Update
-async update  ({ key, value, ttl = undefined }: { key: string, value: any, ttl?: number }) {
-    if (!await this.exist({ key })) {
-        return 0
     }
-    return await this.set({key, value, ttl})
-}
 
-// delete
-async del  ({ key }: { key: string})  {
+    // Update
+    async update({ key, value, ttl = undefined }: { key: string, value: any, ttl?: number }) {
+        if (!await this.exist({ key })) {
+            return 0
+        }
+        return await this.set({ key, value, ttl })
+    }
 
-    return await this.client.del(key)
-}
+    // delete
+    async del({ key }: { key: string | string[]}) {
 
-// Keys
-async keys  ({ prefix }: { prefix: string})  {
+        return await this.client.del(key)
+    }
 
-    return await this.client.keys(`${prefix}*`)
-}
+    // Keys
+    async keys({ prefix }: { prefix: string }) {
 
-// ttl
- async ttl  ({ key }: { key: string})  {
-    return await this.client.ttl(key)
-}
+        return await this.client.keys(`${prefix}*`)
+    }
 
-// expire
-async expire  ({ key, ttl }: { key: string,  ttl: number })  {
-    return await this.client.expire(key, ttl)
-}
+    // ttl
+    async ttl({ key }: { key: string }) {
+        return await this.client.ttl(key)
+    }
 
-// Increment
-async incrBY  ({ key, value = 1 } : { key: string , value:number})  {
-    return await this.client.incrBy(key, value)
-}
+    // expire
+    async expire({ key, ttl }: { key: string, ttl: number }) {
+        return await this.client.expire(key, ttl)
+    }
+
+    // Increment
+    async incrBY({ key, value = 1 }: { key: string, value?: number }) {
+        return await this.client.incrBy(key, value)
+    }
 }
 
 
