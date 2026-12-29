@@ -26,6 +26,18 @@ export class Userservice {
 
         return user;
     }
+
+    async allUsers() {
+        return this.userRep.find({
+            // projection: {
+            //     firstName: 1,
+            //     lastName: 1,
+            //     DOB: 1,
+            //     phone: 1
+            // }
+        })
+
+    }
 }
 
 export default new Userservice();

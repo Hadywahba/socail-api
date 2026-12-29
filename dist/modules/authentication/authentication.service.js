@@ -70,8 +70,8 @@ class AuthenticationService {
                 userName,
                 email,
                 role,
-                phone: (0, security_1.encrypt)(phone),
-                password: (0, security_1.hash)({ plaintext: password }),
+                phone,
+                password,
                 gender,
                 DOB,
                 confirmPassword
@@ -121,7 +121,8 @@ class AuthenticationService {
                 email,
                 provider: enum_1.ProviderEnum.SYSTEM,
                 confirmEmail: { $exists: true },
-            }
+            },
+            projection: "+password",
         });
         if (!account) {
             await this.loginAttempt.recordFailedAttempt({

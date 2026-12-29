@@ -19,6 +19,7 @@ app.use((0, helmet_1.default)(), (0, cors_1.default)((0, cors_2.corsOptions)()),
 (0, connection_db_1.bootstrapDB)(app, config_1.PORT);
 app.get('/', (req, res) => res.send('Welcome To Our Social API'));
 app.use('/auth', modules_1.authenticationController);
+app.use('/user', modules_1.userController);
 app.all('/*dummy', (req, res) => {
     res.status(404).json({ message: 'Not Found Routes' });
 });

@@ -10,7 +10,15 @@ router.get('/profile', authMiddleware.authentication(), responseFormater(
         const data = await userService.profile({
             user: req.user
         })
-        return { status: 201, data }
+        return { status: 200, data }
+    }
+))
+
+// Get all Users
+router.get('/all-users', authMiddleware.authentication(), responseFormater(
+    async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+        const data = await userService.allUsers()
+        return { status: 200, data , messages:'fetch succ' }
     }
 ))
 

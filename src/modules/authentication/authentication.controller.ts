@@ -25,7 +25,7 @@ router.post('/signup-gmail', responseFormater(
 router.patch('/confirm-email', validation(validators.confirmEmail), responseFormater(
     async (req: Request, res: Response, next: NextFunction): Promise<any> => {
         const data = await authService.confirmEmail(req.validate.body)
-        return { status: 201, data }
+        return { status: 200, message: "Your account has been verified successfully." }
     }
 ))
 
@@ -33,14 +33,14 @@ router.patch('/confirm-email', validation(validators.confirmEmail), responseForm
 router.post('/resend-confirm-email', validation(validators.resndConfirmEmail), responseFormater(
     async (req: Request, res: Response, next: NextFunction): Promise<any> => {
         const data = await authService.resendConfirmEmail(req.validate.body)
-        return { status: 201, data }
+        return { status: 200, message: "Verification code has been resent successfully." }
     }
 ))
 
 router.post('/login', validation(validators.login), responseFormater(
     async (req: Request, res: Response, next: NextFunction): Promise<any> => {
         const data = await authService.signIn(req.validate.body, `${req.protocol}://${req.host}`)
-        return { status: 200, data }
+        return { status: 200, data, message: "Login Success" }
     }
 ))
 

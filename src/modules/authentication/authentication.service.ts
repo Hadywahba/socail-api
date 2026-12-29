@@ -9,7 +9,7 @@ import { TokenService } from "../../common/token"
 import { ACCESS_EXPIRES_IN, WEB_CLIENT_IDS } from "../../config"
 import { BadRequestException, ConflictException, TooManyRequestsException, UnauthorizedException } from "../../common/exceptions"
 import { JwtPayload } from "jsonwebtoken"
-import { compare, encrypt, hash } from "../../common/security"
+import { compare, hash } from "../../common/security"
 import { EmailSubjectEnum, LogOutTypeEnum, ProviderEnum } from "../../common/enum"
 import { cteateOTP } from "../../common/utils/otp"
 import { resetPasswordKey, userBaseRevokeTokenKey, UserEmailKey, UserEmailLoginTrialsKey, UserEmailTrialsKey } from "../../common/keys"
@@ -99,8 +99,8 @@ export class AuthenticationService {
         userName,
         email,
         role,
-        phone: encrypt(phone),
-        password: hash({ plaintext: password }),
+        phone,
+        password,
         gender,
         DOB,
         confirmPassword
@@ -178,7 +178,8 @@ export class AuthenticationService {
         email,
         provider: ProviderEnum.SYSTEM,
         confirmEmail: { $exists: true },
-      }
+      },
+      projection: "+password",
     })
 
     if (!account) {

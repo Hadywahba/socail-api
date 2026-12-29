@@ -1,5 +1,5 @@
 import express from 'express'
-import { authenticationController } from './modules';
+import { authenticationController, userController } from './modules';
 import { globalErrorHandling } from './middleware';
 import { bootstrapDB } from './DB/connection.db';
 import { PORT } from './config';
@@ -15,7 +15,7 @@ app.use(express.json());
 // **************** express ************
 
 app.use(helmet(), cors(corsOptions()), (req, res, next) => {
-   
+
     next()
 })
 
@@ -23,9 +23,9 @@ app.use(helmet(), cors(corsOptions()), (req, res, next) => {
 
 // **************** Mongoose ************
 
- bootstrapDB(app, PORT)
+bootstrapDB(app, PORT)
 
- // **************** Mongoose ************
+// **************** Mongoose ************
 
 
 
@@ -33,6 +33,7 @@ app.use(helmet(), cors(corsOptions()), (req, res, next) => {
 
 app.get('/', (req, res) => res.send('Welcome To Our Social API'))
 app.use('/auth', authenticationController)
+app.use('/user', userController)
 
 // **************** API ************
 
@@ -42,7 +43,7 @@ app.use('/auth', authenticationController)
 
 
 // Routing Error
-app.all('/*dummy', (req:express.Request, res:express.Response) => {
+app.all('/*dummy', (req: express.Request, res: express.Response) => {
     res.status(404).json({ message: 'Not Found Routes' })
 })
 

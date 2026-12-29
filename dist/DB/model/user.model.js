@@ -6,6 +6,8 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.UserModel = void 0;
 const mongoose_1 = __importDefault(require("mongoose"));
 const enum_1 = require("../../common/enum");
+const security_1 = require("../../common/security");
+const exceptions_1 = require("../../common/exceptions");
 const userSchema = new mongoose_1.default.Schema({
     firstName: {
         type: String,
@@ -29,6 +31,7 @@ const userSchema = new mongoose_1.default.Schema({
         required: function () {
             return this.provider === enum_1.ProviderEnum.SYSTEM;
         },
+        select: false
     },
     phone: {
         type: String,
@@ -86,5 +89,36 @@ userSchema.virtual("age").get(function () {
         age--;
     }
     return age;
+});
+userSchema.pre('validate', function () {
+    if (this.provider === enum_1.ProviderEnum.GOOGLE && this.password) {
+        throw new exceptions_1.BadRequestException("Password is not allowed for Google accounts.");
+    }
+});
+userSchema.pre('save', async function () {
+    if (this.isModified("password") && this.password) {
+        this.password = await (0, security_1.hash)({
+            plaintext: this.password
+        });
+    }
+    if (this.isModified("phone") && this.phone) {
+        this.phone = await (0, security_1.encrypt)(this.phone);
+    }
+});
+userSchema.post(['find', 'findOne'], async function (result) {
+    if (!result)
+        return;
+    if (Array.isArray(result)) {
+        await Promise.all(result.map(async (res) => {
+            if (res.phone) {
+                res.phone = await (0, security_1.decrypt)(res.phone);
+            }
+        }));
+    }
+    else {
+        if (result.phone) {
+            result.phone = await (0, security_1.decrypt)(result.phone);
+        }
+    }
 });
 exports.UserModel = mongoose_1.default.models.User || mongoose_1.default.model("User", userSchema);

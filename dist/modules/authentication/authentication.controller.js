@@ -52,15 +52,15 @@ router.post('/signup-gmail', (0, middleware_1.responseFormater)(async (req, res,
 }));
 router.patch('/confirm-email', (0, middleware_1.validation)(validators.confirmEmail), (0, middleware_1.responseFormater)(async (req, res, next) => {
     const data = await authentication_service_1.default.confirmEmail(req.validate.body);
-    return { status: 201, data };
+    return { status: 200, message: "Your account has been verified successfully." };
 }));
 router.post('/resend-confirm-email', (0, middleware_1.validation)(validators.resndConfirmEmail), (0, middleware_1.responseFormater)(async (req, res, next) => {
     const data = await authentication_service_1.default.resendConfirmEmail(req.validate.body);
-    return { status: 201, data };
+    return { status: 200, message: "Verification code has been resent successfully." };
 }));
 router.post('/login', (0, middleware_1.validation)(validators.login), (0, middleware_1.responseFormater)(async (req, res, next) => {
     const data = await authentication_service_1.default.signIn(req.validate.body, `${req.protocol}://${req.host}`);
-    return { status: 200, data };
+    return { status: 200, data, message: "Login Success" };
 }));
 router.post('/rotateToken', middleware_1.authMiddleware.authentication({
     tokenType: enum_1.TokenTypeEnum.REFRESH

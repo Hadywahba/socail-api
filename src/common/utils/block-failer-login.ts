@@ -1,6 +1,6 @@
 import { TooManyRequestsException } from "../exceptions";
 import { UserEmailLoginTrialsKey } from "../keys";
-import { CashService } from "../redis";
+import { CashService, cashService } from "../redis";
 
 
 export class LoginAttempt {
@@ -8,7 +8,7 @@ export class LoginAttempt {
     private readonly cashService: CashService;
 
     constructor() {
-        this.cashService = new CashService();
+        this.cashService = cashService;
     }
 
     // Check Email Block

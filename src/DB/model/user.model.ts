@@ -1,7 +1,9 @@
+
 import mongoose, { HydratedDocument } from "mongoose";
 import { IUser } from "../../common/interfaces";
 import { GenderEnum, ProviderEnum, RoleEnum } from "../../common/enum";
-
+import { compare, decrypt, encrypt, hash } from "../../common/security"
+import { BadRequestException } from "../../common/exceptions";
 
 const userSchema = new mongoose.Schema<IUser>({
     firstName: {
@@ -25,9 +27,10 @@ const userSchema = new mongoose.Schema<IUser>({
 
     password: {
         type: String,
-        required: function () : boolean{
+        required: function (): boolean {
             return this.provider === ProviderEnum.SYSTEM;
         },
+        select: false
     },
 
     phone: {
@@ -97,6 +100,52 @@ userSchema.virtual("age").get(function () {
 
     return age;
 });
+
+// Document Middleware
+userSchema.pre('validate', function () {
+    if (this.provider === ProviderEnum.GOOGLE && this.password) {
+        throw new BadRequestException(
+            "Password is not allowed for Google accounts."
+        );
+    }
+});
+
+
+userSchema.pre('save', async function () {
+
+    if (this.isModified("password") && this.password) {
+        this.password = await hash({
+            plaintext: this.password
+        });
+    }
+
+    if (this.isModified("phone") && this.phone) {
+        this.phone = await encrypt(this.phone);
+    }
+
+});
+
+
+// Query Middleware
+userSchema.post(['find', 'findOne'], async function (result) {
+
+    if (!result) return;
+    if (Array.isArray(result)) {
+
+        await Promise.all(
+            result.map(async (res) => {
+                if (res.phone) {
+                    res.phone = await decrypt(res.phone);
+                }
+            })
+        );
+
+    } else {
+        if (result.phone) {
+            result.phone = await decrypt(result.phone)
+        }
+    }
+})
 
 
 export const UserModel = mongoose.models.User || mongoose.model<IUser>("User", userSchema);
